@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 3 - Store & Products</title>
+</head>
+<body>
+
+<h1>Exercice 3 - Store</h1>
+
+
+<button onclick="showInventory()">Afficher tous les produits</button>
+<button onclick="filterByCategoryPrompt()">Filtrer par catégorie</button>
+<button onclick="searchByNamePrompt()">Rechercher par nom</button>
+<button onclick="filterByPricePrompt()">Filtrer par prix (min-max)</button>
+<button onclick="showTotalValue()">Valeur totale de l'inventaire</button>
+<button onclick="showMostExpensive()">Produit le plus cher</button>
+<button onclick="showAveragePrice()">Prix moyen des produits</button>
+
+<h3>Informations :</h3>
+<div id="infoStore"></div>
+
+<h3>Tableau des produits :</h3>
+<table border="1" id="productsTable">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+
+class Product {
+    constructor(name, price, category) {
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+}
+
+
+class Store {
+    constructor() {
+        this.inventory = [];
+    }
+
+   
+    addProduct(product) {
+        this.inventory.push(product);
+    }
+    filterByCategory(category) {
+        return this.inventory.filter(p => p.category.toLowerCase() === category.toLowerCase());
+    }
+    calculateTotalInventoryValue() {
+        return this.inventory.reduce((sum, p) => sum + p.price, 0);
+    }
+
+    displayInventory() {
+        return this.inventory.map(p => `${p.name} — ${p.category} — ${p.price.toFixed(2)}`);
+    }
+
+  
+    searchByName(name) {
+        return this.inventory.filter(p => p.name.toLowerCase().includes(name.toLowerCase()));
+    }
+
+
+    filterByPrice(min, max) {
+        return this.inventory.filter(p => p.price >= min && p.price <= max);
+    }
+
+    mostExpensiveProduct() {
+        if (this.inventory.length === 0) return null;
+        return this.inventory.reduce((max, p) => p.price > max.price ? p : max, this.inventory[0]);
+    }
+
+
+    averagePrice() {
+        if (this.inventory.length === 0) return 0;
+        return this.inventory.reduce((sum, p) => sum + p.price, 0) / this.inventory.length;
+    }
+}
+
+
+const store = new Store();
+store.addProduct(new Product("Laptop", 1500, "Electronique"));
+store.addProduct(new Product("Smartphone", 800, "Electronique"));
+store.addProduct(new Product("Chaise", 120, "Mobilier"));
+store.addProduct(new Product("Table", 250, "Mobilier"));
+store.addProduct(new Product("Livre JS", 30, "Livres"));
+
+
+function renderProducts(list) {
+    const tbody = document.querySelector("#productsTable tbody");
+    tbody.innerHTML = "";
+    list.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.name}</td><td>${p.category}</td><td>${p.price.toFixed(2)}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function showInventory() {
+    renderProducts(store.inventory);
+    document.getElementById("infoStore").innerHTML = `<p>Total produits: ${store.inventory.length}</p>`;
+}
+
+function filterByCategoryPrompt() {
+    const category = prompt("Entrez la catégorie:");
+    if (!category) return;
+    const filtered = store.filterByCategory(category);
+    renderProducts(filtered);
+    document.getElementById("infoStore").innerHTML = `<p>Produits dans la catégorie "${category}": ${filtered.length}</p>`;
+}
+
+function searchByNamePrompt() {
+    const name = prompt("Entrez le nom du produit:");
+    if (!name) return;
+    const found = store.searchByName(name);
+    renderProducts(found);
+    document.getElementById("infoStore").innerHTML = `<p>Produits trouvés contenant "${name}": ${found.length}</p>`;
+}
+
+function filterByPricePrompt() {
+    const min = parseFloat(prompt("Entrez le prix minimum:"));
+    const max = parseFloat(prompt("Entrez le prix maximum:"));
+    if (isNaN(min) || isNaN(max)) return;
+    const filtered = store.filterByPrice(min, max);
+    renderProducts(filtered);
+    document.getElementById("infoStore").innerHTML = `<p>Produits entre ${min} et ${max}: ${filtered.length}</p>`;
+}
+
+function showTotalValue() {
+    const total = store.calculateTotalInventoryValue();
+    document.getElementById("infoStore").innerHTML = `<p>Valeur totale de l'inventaire: ${total.toFixed(2)}</p>`;
+}
+
+function showMostExpensive() {
+    const product = store.mostExpensiveProduct();
+    if (!product) {
+        document.getElementById("infoStore").innerHTML = `<p>Pas de produits dans le magasin.</p>`;
+        return;
+    }
+    renderProducts([product]);
+    document.getElementById("infoStore").innerHTML = `<p>Produit le plus cher: ${product.name} — ${product.price.toFixed(2)}</p>`;
+}
+
+function showAveragePrice() {
+    const avg = store.averagePrice();
+    document.getElementById("infoStore").innerHTML = `<p>Prix moyen des produits: ${avg.toFixed(2)}</p>`;
+}
+</script>
+
+</body>
+</html>

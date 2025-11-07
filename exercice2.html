@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 2 - Library</title>
+</head>
+<body>
+
+<h1>Exercice 2 - Library</h1>
+
+
+<button onclick="showAllBooks()">Afficher tous les livres</button>
+<button onclick="findBooksByAuthorPrompt()">Rechercher livres par auteur</button>
+<button onclick="showOldestBook()">Afficher le livre le plus ancien</button>
+<button onclick="removeBookPrompt()">Supprimer un livre</button>
+<button onclick="showSummary()">Afficher résumé (titre + auteur)</button>
+
+
+<h3>Informations :</h3>
+<div id="info"></div>
+
+<h3>Tableau des livres :</h3>
+<table border="1" id="booksTable">
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Auteur</th>
+            <th>Année</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+
+class Book {
+    constructor(title, author, year) {
+        this.title = title;
+        this.author = author;
+        this.year = year;
+    }
+}
+
+
+class Library {
+    constructor() {
+        this.books = [];
+    }
+
+    addBook(book) {
+        this.books.push(book);
+    }
+
+    findBooksByAuthor(author) {
+        return this.books.filter(b => b.author.toLowerCase() === author.toLowerCase());
+    }
+
+    displaySummary() {
+        return this.books.map(b => `${b.title} — ${b.author}`);
+    }
+
+    countBooksByAuthor(author) {
+        return this.findBooksByAuthor(author).length;
+    }
+
+    getOldestBook() {
+        if (this.books.length === 0) return null;
+        return this.books.reduce((oldest, b) => b.year < oldest.year ? b : oldest, this.books[0]);
+    }
+
+   
+}
+
+
+const library = new Library();
+
+library.addBook(new Book("Le Petit Prince", "Antoine de Saint-Exupéry", 1943));
+library.addBook(new Book("1984", "George Orwell", 1949));
+library.addBook(new Book("Animal Farm", "George Orwell", 1945));
+library.addBook(new Book("Candide", "Voltaire", 1759));
+library.addBook(new Book("Les Misérables", "Victor Hugo", 1862));
+
+
+function renderBooks(list) {
+    const tbody = document.querySelector("#booksTable tbody");
+    tbody.innerHTML = "";
+    list.forEach(b => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${b.title}</td>
+            <td>${b.author}</td>
+            <td>${b.year}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+
+function showAllBooks() {
+    renderBooks(library.books);
+    document.getElementById("info").innerHTML = `<p>Nombre total de livres: ${library.books.length}</p>`;
+}
+
+function findBooksByAuthorPrompt() {
+    const author = prompt("Entrez le nom de l'auteur:");
+    if (!author) return;
+    const found = library.findBooksByAuthor(author);
+    renderBooks(found);
+    document.getElementById("info").innerHTML = `<p>Nombre de livres de ${author}: ${found.length}</p>`;
+}
+
+function showOldestBook() {
+    const oldest = library.getOldestBook();
+    if (!oldest) {
+        document.getElementById("info").innerHTML = `<p>Pas de livres dans la bibliothèque.</p>`;
+        return;
+    }
+    renderBooks([oldest]);
+    document.getElementById("info").innerHTML = `<p>Le livre le plus ancien: ${oldest.title} (${oldest.year})</p>`;
+}
+
+
+
+function showSummary() {
+    const summary = library.displaySummary();
+    document.getElementById("info").innerHTML = `<p>${summary.join("<br>")}</p>`;
+}
+
+</script>
+
+</body>
+</html>
